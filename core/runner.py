@@ -171,7 +171,7 @@ def run_step(driver, row: dict):
             idx = extract_radio_index(test_item)
 
         if idx is None:
-            for label, radio_idx in [("Child", 1), ("Male", 2), ("Female", 3)]:
+            for label, radio_idx in [("Beginner", 1), ("Intermediate", 2), ("Advanced", 3)]:
                 if label in test_item:
                     idx = radio_idx
                     break

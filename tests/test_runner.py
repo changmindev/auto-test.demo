@@ -80,19 +80,19 @@ def test_nth_image(calls):
 
 
 def test_radio_index_priority_tc_map_over_sentence(calls):
-    # RADIO_TC_MAP 에 고정된 TC 는 문장('첫 번째')보다 매핑(2)이 우선
-    run_step(FakeDriver(), row("라디오 버튼 선택 - 첫 번째", tc_id="TC-012"))
-    assert ("tap_radio_by_index", (2,), {}) in calls
+    # RADIO_TC_MAP 에 고정된 TC 는 문장('두 번째')보다 매핑(1)이 우선
+    run_step(FakeDriver(), row("라디오 버튼 선택 - 두 번째", tc_id="TC-006"))
+    assert ("tap_radio_by_index", (1,), {}) in calls
 
 
 def test_radio_index_from_label_word(calls):
-    run_step(FakeDriver(), row("라디오 버튼 선택 - Female"))
+    run_step(FakeDriver(), row("라디오 버튼 선택 - Advanced"))
     assert ("tap_radio_by_index", (3,), {}) in calls
 
 
 def test_radio_without_any_index_fails(calls):
     with pytest.raises(AssertionError, match="라디오 인덱스 결정 실패"):
-        run_step(FakeDriver(), row("라디오 버튼 선택 - Beginner"))
+        run_step(FakeDriver(), row("라디오 버튼 선택 - 아무 항목"))
 
 
 def test_keyboard_done_falls_back_to_enter(monkeypatch, calls):
@@ -151,7 +151,7 @@ def test_expected_without_checkable_target_passes_without_check(calls):
 # ─── 시작 화면 ───────────────────────────────────────────────────────────────
 
 def test_start_screen():
-    assert_start_screen(FakeDriver(["My Quiz Score"]))
+    assert_start_screen(FakeDriver(["Environment Settings"]))
     with pytest.raises(AssertionError, match="시작 화면이 예상과 다릅니다"):
         assert_start_screen(FakeDriver(["엉뚱한 화면"]))
 

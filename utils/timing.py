@@ -21,13 +21,12 @@ def get_tc_number(tc_id: str) -> int:
 
 def needs_extra_animation_wait(row: dict) -> bool:
     """TC 번호 또는 내용 기반으로 애니메이션 추가 대기 필요 여부 결정"""
-    tc_num = get_tc_number(row.get("tc_id", ""))
     text = " ".join([
         row.get("state", ""),
         row.get("test_item", ""),
         row.get("expected", ""),
     ]).lower()
-    return tc_num >= 30 or any(k.lower() in text for k in _ANIMATION_KEYWORDS)
+    return any(k.lower() in text for k in _ANIMATION_KEYWORDS)
 
 
 def step_sleep(row: dict, base_ms: int = 800, extra_ms: int = 0):

@@ -43,7 +43,7 @@ def get_radio_id_candidates(label: str) -> list:
     candidates = []
     if idx:
         candidates += [f"{APP_PACKAGE}:id/radio{idx}", f"radio{idx}"]
-    # fallback: 마지막으로 확인된 실제 id
+    # fallback: 순번을 못 읽었을 때 시도할 기본 후보
     candidates += [f"{APP_PACKAGE}:id/radio3", "radio3"]
     seen, out = set(), []
     for c in candidates:
