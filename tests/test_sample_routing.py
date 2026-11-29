@@ -1,4 +1,4 @@
-"""견본 TC 10건이 각각 어떤 동작으로 실행되는지 고정한다.
+"""견본 TC 11건이 각각 어떤 동작으로 실행되는지 고정한다.
 
 견본 문장을 고쳤는데 runner 패턴과 어긋나 '미구현 패턴' SKIP 으로 빠지는 일을 기기 없이 잡는다.
 """
@@ -22,8 +22,9 @@ ROUTES = {
     "TC-004": (["Personal Settings"], ["click:Personal Settings"]),
     "TC-005": (["TestUser"], ["input_first_edit"]),
     "TC-006": ([], ["hide_keyboard_aggressively", "tap_radio_by_index", "assert_radio_selected_by_index"]),
-    "TC-007": ([], ["tap_first_clickable"]),
-    "TC-008": (["1/10"], []),
+    "TC-007": (["LearnApp"], ["back"]),
+    "TC-008": ([], ["tap_first_clickable"]),
+    "TC-009": (["1/10"], []),
 }
 
 
@@ -41,7 +42,7 @@ def test_sample_radio_case_resolves_first_index(calls):  # noqa: F811
     assert ("tap_radio_by_index", (1,), {}) in calls
 
 
-@pytest.mark.parametrize("tc_id", ["TC-009", "TC-010"])
+@pytest.mark.parametrize("tc_id", ["TC-010", "TC-011"])
 def test_sample_manual_and_skip_cases_do_not_run(calls, tc_id):  # noqa: F811
     with pytest.raises(UnsupportedStep):
         run_step(FakeDriver(), CASES[tc_id])
@@ -49,4 +50,4 @@ def test_sample_manual_and_skip_cases_do_not_run(calls, tc_id):  # noqa: F811
 
 
 def test_every_sample_case_is_covered():
-    assert set(ROUTES) | {"TC-009", "TC-010"} == set(CASES)
+    assert set(ROUTES) | {"TC-010", "TC-011"} == set(CASES)

@@ -85,11 +85,11 @@ def test_filter_by_range(start, end, ids):
 SAMPLE = Path(__file__).resolve().parent.parent / "testcases.sample.xlsx"
 
 
-def test_sample_file_loads_ten_cases():
+def test_sample_file_loads_eleven_cases():
     cases = load_cases(SAMPLE, "automation_TC")
-    assert [c["tc_id"] for c in cases] == [f"TC-{i:03}" for i in range(1, 11)]
+    assert [c["tc_id"] for c in cases] == [f"TC-{i:03}" for i in range(1, 12)]
     assert {c["tc_id"]: c["auto_flag"] for c in cases if c["auto_flag"] != "AUTO"} == {
-        "TC-009": "MANUAL", "TC-010": "SKIP",
+        "TC-010": "MANUAL", "TC-011": "SKIP",
     }
 
 
