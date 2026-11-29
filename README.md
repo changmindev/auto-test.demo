@@ -11,8 +11,9 @@ HTML 리포트로 남기는 자동화 도구입니다. 지원하는 문장 패�
 ```bash
 git clone https://github.com/changmindev/auto-test.demo.git
 cd auto-test.demo
+python3 -m venv .venv && source .venv/bin/activate   # 선택 (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt
-python main.py --demo      # python main.py --help 로 옵션 확인
+python main.py --demo
 ```
 
 10초 남짓 뒤 `artifacts/run_<시각>/report.html` 이 생깁니다(대기 시간은 실기기용 값 그대로). 견본 TC 11건을 가짜 기기 위에서 돌린 결과입니다.
