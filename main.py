@@ -13,6 +13,14 @@ from utils.adb_helper import start_logcat, stop_logcat
 
 
 def main():
+    # 엑셀은 기기에 붙기 전에 읽는다. 형식 오류를 Appium 연결·시작 화면 확인까지
+    # 다 거친 뒤에야 알게 되면, 고치고 다시 앱을 시작 화면에 띄우는 일을 반복하게 된다.
+    cases = load_cases(EXCEL_PATH, EXCEL_SHEET)
+    if not cases:
+        raise RuntimeError(
+            "실행할 TC가 없습니다. config.py의 START_TC_ID / END_TC_ID 또는 엑셀 파일을 확인하세요."
+        )
+
     run_dir = make_run_dir()
     print(f"[RUN DIR] {run_dir}")
 
@@ -22,12 +30,6 @@ def main():
 
     try:
         assert_start_screen(driver)
-        cases = load_cases(EXCEL_PATH, EXCEL_SHEET)
-
-        if not cases:
-            raise RuntimeError(
-                "실행할 TC가 없습니다. config.py의 START_TC_ID / END_TC_ID 또는 엑셀 파일을 확인하세요."
-            )
 
         for i, row in enumerate(cases, start=1):
             tc_id     = row["tc_id"]
