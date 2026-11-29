@@ -12,7 +12,7 @@ def test_get_tc_number(tc_id, num):
 
 @pytest.mark.parametrize("row, needs", [
     ({"tc_id": "TC-001", "test_item": "[저장] 버튼 탭"}, False),
-    ({"tc_id": "TC-030", "test_item": "[저장] 버튼 탭"}, True),     # 30번 이후는 항상 추가 대기
+    ({"tc_id": "TC-030", "test_item": "[저장] 버튼 탭"}, False),    # 번호가 아니라 내용으로 판단
     ({"tc_id": "TC-002", "expected": "Quiz 인트로 화면으로 이동"}, True),
     ({"tc_id": "TC-002", "state": "PRACTICE 화면"}, True),            # 대소문자 무시
 ])

@@ -34,8 +34,6 @@ START_SCREEN_TEXTS = [
     "LearnApp",
     "Personal Settings",
     "Environment Settings",
-    "My Quiz Score",
-    "Listen carefully and select the correct answer.",
 ]
 
 # ─── 화면 이동 검증 매핑 {화면명: [필수 텍스트 후보]} ───────────────────────────
@@ -43,24 +41,19 @@ DESTINATION_ASSERT = {
     "LearnApp 메인 화면":          ["LearnApp", "LEARNAPP"],
     "메인 화면":                   ["LearnApp", "LEARNAPP"],
     "개인설정 페이지":             ["Personal Settings"],
-    "코스 선택 페이지":            ["Please select a course to start."],
-    "레슨 인트로 화면":   ["Congratulations on starting your first lesson."],
-    "레슨 요약 화면": ["Basic Course | Learn Sentences", "Greetings and Basic Expressions"],
+    "코스 선택 페이지":            ["Select a course"],
+    "레슨 인트로 화면":            ["Lesson Intro"],
+    "레슨 요약 화면":              ["Lesson Summary"],
     "익히기 인트로 화면":          ["Practice"],
     "쓰기 인트로 화면":            ["Writing"],
     "Quiz 인트로 화면":            ["Quiz"],
-    "Quiz 학습 화면":              [
-        "Listen carefully and select the correct answer.",
-        "Listen and write the matching character.",
-    ],
-    "기초 Quiz 학습 화면":     ["Listen carefully and select the correct answer."],
-    "답 비교 화면":         ["Correct Answer", "Rewrite"],
-    "학습 결과 화면":              ["My Quiz Score", "You have completed the lesson."],
+    "Quiz 학습 화면":              ["Choose the correct answer"],
+    "답 비교 화면":                ["Correct Answer"],
+    "학습 결과 화면":              ["Lesson Complete"],
     "환경설정 팝업":               ["Environment Settings"],
-    "업데이트 확인 팝업":          ["Do you want to check for updates?"],
-    "업데이트 결과 팝업":          ["No new updates available."],
-    "앱 종료 확인 팝업":           ["Do you want to exit and return to the Manager screen?"],
-    "매니저 메인화면":         ["Manager"],
+    "업데이트 확인 팝업":          ["Check for updates"],
+    "업데이트 결과 팝업":          ["Up to date"],
+    "앱 종료 확인 팝업":           ["Exit the app?"],
 }
 
 # ─── 체크 아이콘 그룹 accessibility ID 매핑 ─────────────────────────────────────
@@ -70,12 +63,11 @@ CHECK_ICON_GROUPS = {
     "카드 #2":   ["card2_check_1", "card2_check_2", "card2_check_3"],
 }
 
-# ─── TC ID → 라디오 버튼 인덱스 고정 매핑 (1=Child, 2=Male, 3=Female) ──────────
+# ─── TC ID → 라디오 버튼 인덱스 고정 매핑 (1=Beginner, 2=Intermediate, 3=Advanced) ─
+# 문장으로 순번을 알 수 없는 TC 만 여기에 고정한다. 견본 TC-006 은 문장('첫 번째')으로도 정해지지만
+# 매핑이 문장보다 우선한다는 걸 보여 주는 예시로 둔다.
 RADIO_TC_MAP = {
-    "TC-011": 1,   # Child (under 14)
-    "TC-012": 2,   # Male (15+)
-    "TC-013": 3,   # Female (15+)
-    "TC-019": 2,   # 2nd profile creation - Male
+    "TC-006": 1,   # Beginner
 }
 
 # ─── 라디오 버튼 resource-id 접두사 ─────────────────────────────────────────────
