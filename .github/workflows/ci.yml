@@ -1,9 +1,11 @@
 name: CI
 
 # 이 저장소는 실기기(Android + Appium)가 있어야 돈다. CI 러너에는 기기가 없으므로
-# 자동화 실행 자체는 검사하지 않고, 기기 없이도 확인할 수 있는 것만 본다:
-# 문법 오류, 그리고 tests/ 의 단위 테스트 — 엑셀 로더·문장 파싱·판정 로직,
-# 견본 TC(testcases.sample.xlsx) 10건이 각각 어떤 동작으로 가는지.
+# 실기기 실행은 검사하지 않고, 기기 없이도 확인할 수 있는 것만 본다:
+# 1) 문법 오류와 tests/ 의 단위 테스트 — 엑셀 로더·문장 파싱·판정 로직,
+#    견본 TC(testcases.sample.xlsx) 11건이 각각 어떤 동작으로 가는지.
+# 2) 가짜 기기 데모(python main.py --demo)를 한 번 끝까지 돌려 리포트를 artifact 로 남긴다 —
+#    PR 에서 리포트 모양 변화를 다운로드해 볼 수 있게.
 on:
   push:
     branches: [main]
@@ -32,3 +34,25 @@ jobs:
 
       - name: 단위 테스트
         run: python -m pytest -v
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 가짜 기기로 견본 TC 실행
+        run: python main.py --demo
+
+      - name: 리포트 업로드 (report.html · results.json · 실패 스크린샷)
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-report
+          path: artifacts/run_*/
+          if-no-files-found: error
