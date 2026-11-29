@@ -12,10 +12,10 @@ HTML 리포트로 남기는 자동화 도구입니다. 지원하는 문장 패�
 git clone https://github.com/changmindev/auto-test.demo.git
 cd auto-test.demo
 pip install -r requirements.txt
-python main.py --demo
+python main.py --demo      # python main.py --help 로 옵션 확인
 ```
 
-10초 안에 `artifacts/run_<시각>/report.html` 이 생깁니다. 견본 TC 11건을 가짜 기기 위에서 돌린 결과입니다.
+10초 남짓 뒤 `artifacts/run_<시각>/report.html` 이 생깁니다(대기 시간은 실기기용 값 그대로). 견본 TC 11건을 가짜 기기 위에서 돌린 결과입니다.
 
 ![데모 리포트 — 11건 중 PASS 8 · FAIL 1 · SKIP 2](docs/demo-report.png)
 
@@ -30,9 +30,9 @@ python main.py --demo
 
 | 데모에서 | 진짜 코드 | 가짜 |
 |---|---|---|
-| 엑셀 로드 · 문장 → 동작 선택 · 기대결과 판정 · 리포트 · zip | `core/` `actions/` `utils/parsers.py` `utils/timing.py` — 실기기와 동일 | |
-| 기기 | | `demo/fake_driver.py` — 메인 → 환경설정·개인설정·학습 4개 화면의 상태 기계. 실제 코드가 호출하는 `find_element` `tap` `back` `page_source` `save_screenshot` 만 흉내 |
-| adb (logcat · 키 입력) | | 호출하지 않음 (`demo/wiring.py`). 로그 파일 자리에 안내 한 줄 |
+| 엑셀 로드 · 문장 → 동작 선택 · 기대결과 판정 · 리포트 · zip | `main.py` `core/` `actions/` `utils/parsers.py` `utils/timing.py` — 실기기와 같은 코드 | |
+| 기기 | | `demo/fake_driver.py` — 메인 → 환경설정·개인설정·학습 4개 화면의 상태 기계. 실제 코드가 호출하는 `find_element(s)` `tap` `back` `get_window_size` `page_source` `save_screenshot` 만 흉내. 모르는 셀렉터는 "없음" 이 아니라 오류 |
+| adb (logcat · 키 입력) | | 호출하지 않음 (`demo/wiring.py` 가 `actions/keyboard.py` 의 adb 함수 두 개를 빈 함수로 바꿈). `logs/adb_logcat.txt` 자리에 안내 한 줄 |
 | 실패 스크린샷 | 저장 경로·리포트 링크는 실제 코드 | 글자 없는 와이어프레임 PNG |
 | 심은 결함 | | 학습 화면 진행도 `0/10` (`fake_driver.py` 의 `PLANTED_DEFECT`) |
 
