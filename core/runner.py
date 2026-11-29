@@ -7,6 +7,7 @@ from utils.parsers import (
     extract_quoted_text, extract_bracket_label,
     extract_primary_text_from_expected,
 )
+from utils.errors import UnsupportedStep  # noqa: F401  (main 이 여기서 가져다 씀)
 from utils.timing import step_sleep
 from actions.elements import exists_text, assert_any_text, tap_text
 from actions.tap import tap_top_right, tap_first_clickable, tap_nth_image
@@ -18,11 +19,6 @@ from actions.radio import (
     extract_radio_index,
     tap_radio_by_index, assert_radio_selected_by_index,
 )
-
-
-class UnsupportedStep(Exception):
-    """자동화 대상(AUTO)이지만 아직 구현되지 않은 액션"""
-    pass
 
 
 # ─── 시작 화면 검증 ──────────────────────────────────────────────────────────
