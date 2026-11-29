@@ -2,7 +2,8 @@ name: CI
 
 # 이 저장소는 실기기(Android + Appium)가 있어야 돈다. CI 러너에는 기기가 없으므로
 # 자동화 실행 자체는 검사하지 않고, 기기 없이도 확인할 수 있는 것만 본다:
-# 문법 오류와, 견본 TC(testcases.sample.xlsx)가 깨지지 않고 읽히는지.
+# 문법 오류, 그리고 tests/ 의 단위 테스트 — 엑셀 로더·문장 파싱·판정 로직,
+# 견본 TC(testcases.sample.xlsx) 10건이 각각 어떤 동작으로 가는지.
 on:
   push:
     branches: [main]
@@ -12,25 +13,22 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # README 의 최소 요구 버전(3.10)과 현재 주로 쓰는 버전
+        python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements-dev.txt
 
       - name: 문법 검사
         run: python -m compileall -q .
 
-      - name: 견본 TC 파싱 확인
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from core.loader import load_cases
-          cases = load_cases(Path("testcases.sample.xlsx"), "automation_TC")
-          assert len(cases) == 10, f"견본 TC 가 10건이어야 하는데 {len(cases)}건"
-          print(f"견본 TC {len(cases)}건 정상 로드")
-          PY
+      - name: 단위 테스트
+        run: python -m pytest -v
