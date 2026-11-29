@@ -91,3 +91,20 @@ def test_sample_file_loads_ten_cases():
     assert {c["tc_id"]: c["auto_flag"] for c in cases if c["auto_flag"] != "AUTO"} == {
         "TC-009": "MANUAL", "TC-010": "SKIP",
     }
+
+
+# ─── 빈 셀 ──────────────────────────────────────────────────────────────────
+
+def test_empty_optional_cells_are_empty_strings_not_none_text(tmp_path):
+    # 회귀: 빈 셀이 str(None) 으로 "None" 이 되어 SKIP 사유·리포트에 찍혔다
+    p = make_xlsx(tmp_path, [["TC-001", None, "[저장] 버튼 탭", "저장된다", None, None, None]])
+    case = load_cases(p, "automation_TC")[0]
+    assert case["state"] == ""
+    assert case["reason"] == ""
+    assert case["memo"] == ""
+    assert case["auto_flag"] == "AUTO"   # 컬럼은 있지만 비어 있으면 기본값
+
+
+def test_sample_file_has_no_none_text():
+    for c in load_cases(SAMPLE, "automation_TC"):
+        assert "None" not in c.values(), c["tc_id"]
