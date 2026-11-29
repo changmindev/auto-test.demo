@@ -1,6 +1,7 @@
 import time
 from appium.webdriver.common.appiumby import AppiumBy
 from config import CHECK_ICON_GROUPS
+from utils.errors import UnsupportedStep
 
 
 def get_switch_checked_by_label(driver, label_text: str) -> bool:
@@ -35,8 +36,6 @@ def set_switch_by_label(driver, label_text: str, to_on: bool):
 
 def read_check_group(driver, key: str) -> list:
     """체크 아이콘 그룹의 선택 상태 목록 반환"""
-    from core.runner import UnsupportedStep  # 순환 방지용 지연 import
-
     if key not in CHECK_ICON_GROUPS:
         raise UnsupportedStep(f"체크 그룹 미정의: {key}")
 

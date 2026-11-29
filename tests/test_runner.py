@@ -154,3 +154,10 @@ def test_start_screen():
     assert_start_screen(FakeDriver(["My Quiz Score"]))
     with pytest.raises(AssertionError, match="시작 화면이 예상과 다릅니다"):
         assert_start_screen(FakeDriver(["엉뚱한 화면"]))
+
+
+def test_switch_group_errors_are_skips():
+    # actions/switch.py 가 던지는 UnsupportedStep 도 main 이 SKIP 으로 잡는 바로 그 클래스여야 한다
+    from actions.switch import read_check_group
+    with pytest.raises(UnsupportedStep, match="체크 그룹 미정의"):
+        read_check_group(FakeDriver(), "없는 그룹")
