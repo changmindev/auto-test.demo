@@ -1,7 +1,13 @@
+import zipfile
 from pathlib import Path
+
 import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
 from config import START_TC_ID, END_TC_ID
 from utils.parsers import normalize_header, find_header_col
+
+# 자동화실행 칸에 허용하는 값. 그 밖의 값(오타 포함)은 실행 전에 막는다.
+AUTO_FLAGS = ("AUTO", "MANUAL", "SKIP")
 
 
 def load_cases(path: Path, sheet_name: str) -> list:
@@ -14,7 +20,13 @@ def load_cases(path: Path, sheet_name: str) -> list:
     if not path.exists():
         raise FileNotFoundError(f"엑셀 파일을 찾을 수 없습니다: {path}")
 
-    wb = openpyxl.load_workbook(path, data_only=True)
+    try:
+        wb = openpyxl.load_workbook(path, data_only=True)
+    except (InvalidFileException, zipfile.BadZipFile) as e:
+        raise ValueError(
+            f"엑셀(.xlsx) 파일로 읽을 수 없습니다: {path} "
+            f"(.xls·CSV 는 .xlsx 로 다시 저장해야 합니다) / {e}"
+        ) from e
     if sheet_name not in wb.sheetnames:
         raise ValueError(
             f"시트를 찾을 수 없습니다: '{sheet_name}' / 사용 가능 시트: {wb.sheetnames}"
@@ -66,6 +78,13 @@ def load_cases(path: Path, sheet_name: str) -> list:
             "reason":    _cell_text(ws, r, col_reason),
             "memo":      _cell_text(ws, r, col_memo),
         })
+
+    bad_flags = [f'{row["tc_id"]}="{row["auto_flag"]}"' for row in rows
+                 if row["auto_flag"] not in AUTO_FLAGS]
+    if bad_flags:
+        raise ValueError(
+            f"자동화실행 값은 {'/'.join(AUTO_FLAGS)} 중 하나여야 합니다: {', '.join(bad_flags)}"
+        )
 
     return _filter_by_range(rows, START_TC_ID, END_TC_ID)
 

@@ -108,3 +108,30 @@ def test_empty_optional_cells_are_empty_strings_not_none_text(tmp_path):
 def test_sample_file_has_no_none_text():
     for c in load_cases(SAMPLE, "automation_TC"):
         assert "None" not in c.values(), c["tc_id"]
+
+
+# ─── 형식 오류 ───────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("flag", ["MANUL", "수동", "Y"])
+def test_unknown_auto_flag_is_rejected(tmp_path, flag):
+    # 오타 난 MANUAL·SKIP 을 AUTO 처럼 실행하면, 일부러 빼 둔 TC(실 결제 등)가 돌 수 있다
+    p = make_xlsx(tmp_path, [
+        ["TC-001", "메인", "[저장] 버튼 탭", "저장된다", "AUTO"],
+        ["TC-002", "결제", "[결제] 버튼 탭", "결제된다", flag],
+    ])
+    with pytest.raises(ValueError, match=f'TC-002="{flag.upper()}"'):
+        load_cases(p, "automation_TC")
+
+
+def test_non_xlsx_file_gives_readable_error(tmp_path):
+    p = tmp_path / "tc.xlsx"
+    p.write_text("No.,전제조건\nTC-001,메인\n", encoding="utf-8")   # CSV 를 확장자만 바꾼 경우
+    with pytest.raises(ValueError, match=r"엑셀\(\.xlsx\) 파일로 읽을 수 없습니다"):
+        load_cases(p, "automation_TC")
+
+
+def test_wrong_extension_gives_readable_error(tmp_path):
+    p = tmp_path / "tc.csv"
+    p.write_text("No.\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"\.xlsx"):
+        load_cases(p, "automation_TC")
