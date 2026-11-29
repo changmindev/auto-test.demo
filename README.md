@@ -27,6 +27,8 @@ auto-test.demo/
 ├── config.py                # 설정값·매핑 (앱이 바뀌면 여기를 고침)
 ├── driver.py                # Appium 드라이버 초기화
 ├── requirements.txt         # 의존성 목록
+├── requirements-dev.txt     # + pytest (테스트용)
+├── pytest.ini
 ├── testcases.sample.xlsx    # TC 형식 견본 (10건)
 ├── .gitignore
 │
@@ -46,8 +48,11 @@ auto-test.demo/
 │
 └── utils/                   # 공통 유틸리티
     ├── adb_helper.py        # ADB 명령어 / logcat 수집
+    ├── errors.py            # UnsupportedStep (SKIP 으로 기록할 예외)
     ├── parsers.py           # 문자열·헤더 파싱
     └── timing.py            # wait / 애니메이션 대기
+
+tests/                       # 기기 없이 도는 단위 테스트 (아래 '테스트' 참고)
 ```
 
 ---
@@ -100,7 +105,7 @@ python -c "from pathlib import Path; from core.loader import load_cases; print(l
 | `전제조건` | O | 이 TC 가 시작되는 화면 |
 | `테스트 항목` | O | 수행할 동작. 이 문장을 파싱해 액션을 고릅니다 (아래 참고) |
 | `기대결과` | O | 검증 기준. `"큰따옴표"` 안 텍스트나 `1/10` 형태를 뽑아 대조합니다 |
-| `자동화실행` | | `AUTO`(기본) · `MANUAL` · `SKIP`. `MANUAL`·`SKIP` 은 실행하지 않고 SKIP 으로 기록 |
+| `자동화실행` | | `AUTO`(비어 있으면 기본) · `MANUAL` · `SKIP`. `MANUAL`·`SKIP` 은 실행하지 않고 SKIP 으로 기록. 이 셋 외의 값(오타 포함)이 있으면 로드 단계에서 TC 번호와 함께 오류로 멈춤 |
 | `자동화사유` | | 자동화하지 않은 이유 |
 | `자동화메모` | | 비고 |
 
@@ -114,6 +119,9 @@ python -c "from pathlib import Path; from core.loader import load_cases; print(l
 ```bash
 python main.py
 ```
+
+엑셀은 기기에 붙기 전에 먼저 읽습니다. 파일·시트·필수 컬럼·`자동화실행` 값에 문제가 있거나
+실행 범위에 TC 가 없으면 Appium 에 연결하지 않고 바로 멈춥니다.
 
 ---
 
@@ -186,6 +194,7 @@ main.py
 ```
 
 의존은 `main` → `core` → `actions` → `utils` 한 방향이고, 거꾸로 올라가는 import 는 없습니다(설정값은 모두 `config.py` 에서 읽음).
+`tests/test_layering.py` 가 각 파일의 import 를 읽어 이 방향을 확인합니다.
 새 액션은 `actions/` 에 함수를 만들고 `core/runner.py` 의 `run_step()` 에 문장 패턴 분기를 하나 추가하면 됩니다.
 
 ---
@@ -199,10 +208,41 @@ main.py
 
 ---
 
+## 테스트
+
+자동화 실행에는 기기가 필요하지만, 결과를 가르는 로직 대부분은 기기 없이 확인할 수 있습니다.
+탭·입력처럼 기기에 닿는 동작은 기록용 가짜 함수로 바꾸고, "화면에 이 텍스트가 있나" 는
+UiSelector `text`·`textContains` 만 흉내 내는 가짜 드라이버(`tests/fakes.py`) 위에서 실제 코드로 돌립니다.
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+| 파일 | 확인하는 것 |
+|---|---|
+| `test_loader.py` | 파일·시트·필수 컬럼 누락, 헤더 별칭, 빈 행·빈 셀, `자동화실행` 허용값, 실행 범위, 견본 10건 |
+| `test_runner.py` | MANUAL·SKIP 은 지원 패턴이어도 실행 안 함, 문장 → 동작 선택, 텍스트·진행도·화면 이동·정답/오답 합 판정 |
+| `test_sample_routing.py` | 견본 TC 10건이 각각 어떤 동작으로 가는지 |
+| `test_parsers.py` · `test_timing.py` · `test_radio_index.py` | 따옴표·대괄호·숫자 추출, 애니메이션 대기, 라디오 순번 |
+| `test_reporter.py` | 집계 숫자, 오류 문자열 HTML 이스케이프 |
+| `test_main.py` | 엑셀 문제는 기기 연결 전에 멈춤 |
+| `test_layering.py` | 위 '아키텍처 의존 방향' |
+
+기기 쪽 동작(실제 탭이 먹는지, 키보드가 닫히는지, 라디오 선택 상태 속성)은 이 테스트로 확인되지 않습니다.
+
+### 판정 한계 (현재 동작 그대로 테스트에 고정해 둠)
+
+- `기대결과` 에 `DESTINATION_ASSERT` 화면명·큰따옴표·`1/10` 형태가 하나도 없으면 **아무것도 검증하지 않고 PASS** 합니다.
+  견본 TC-007(`학습 화면으로 진입한다`)이 여기에 해당합니다.
+- 따옴표 없는 숫자는 뒤 단어까지 대상이 됩니다(`1/10 형태로`). 숫자는 `"1/10"` 처럼 감싸 주세요.
+
+---
+
 ## CI
 
 실기기(Android + Appium)가 있어야 도는 저장소라 CI 러너에서 자동화 실행 자체는 돌리지 않습니다.
-`push`·PR 마다 문법 오류와 견본 TC(`testcases.sample.xlsx`) 파싱만 확인합니다.
+`push`·PR 마다 Python 3.10 · 3.12 에서 문법 검사와 위 단위 테스트(`python -m pytest`)를 돌립니다.
 
 ---
 
